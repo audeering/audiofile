@@ -523,6 +523,8 @@ def write(
             "The maximum number of allowed channels "
             f"for '{file_type}' is {MAX_CHANNELS[file_type]}.{hint}"
         )
-    if normalize:
-        signal = signal / np.max(np.abs(signal))
+    if normalize and signal.size:
+        peak = np.max(np.abs(signal))
+        if peak != 0:
+            signal = signal / peak
     soundfile.write(file, signal.T, sampling_rate, subtype=subtype, **kwargs)
