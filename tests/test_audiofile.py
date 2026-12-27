@@ -466,6 +466,23 @@ def test_magnitude(tmpdir, magnitude, normalize, bit_depth, sampling_rate):
     assert type(_magnitude(sig)) is np.float32
 
 
+@pytest.mark.parametrize("channels", [1, 2])
+@pytest.mark.parametrize("samples", [0, 32])
+@pytest.mark.parametrize(
+    "dtype",
+    [np.float32, np.float64, np.int16, np.int32, np.int64, np.uint16, np.bool_],
+)
+def test_normalize_silent_waveform(tmp_path, channels, samples, dtype):
+    file = tmp_path / "silence.wav"
+    shape = (samples,) if channels == 1 else (channels, samples)
+    silence = np.zeros(shape, dtype=dtype)
+    with np.errstate(divide="raise", invalid="raise"):
+        af.write(file, silence, 16000, normalize=True)
+    signal, sampling_rate = af.read(file)
+    assert sampling_rate == 16000
+    np.testing.assert_array_equal(signal, silence)
+
+
 @pytest.mark.parametrize("file_type", ["wav", "flac", "mp3", "ogg"])
 @pytest.mark.parametrize("sampling_rate", [8000, 48000])
 @pytest.mark.parametrize("channels", [1, 2, 8, 255])
