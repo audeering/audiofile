@@ -523,8 +523,15 @@ def write(
             "The maximum number of allowed channels "
             f"for '{file_type}' is {MAX_CHANNELS[file_type]}.{hint}"
         )
-    if normalize and signal.size:
-        peak = np.max(np.abs(signal))
+    if normalize:
+        peak = np.max(np.abs(signal)) if signal.size else 0
         if peak != 0:
             signal = signal / peak
+        elif signal.dtype.kind in "biu" and signal.dtype.type not in (
+            np.int16,
+            np.int32,
+        ):
+            # Like true division, convert integer and boolean data that
+            # soundfile cannot write directly to floating point.
+            signal = signal.astype(np.float64)
     soundfile.write(file, signal.T, sampling_rate, subtype=subtype, **kwargs)
