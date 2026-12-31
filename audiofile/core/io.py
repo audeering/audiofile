@@ -371,9 +371,9 @@ def read(
 
         channels = get_channels(file)
         if channels > 1 or always_2d:
-            signal = np.zeros((channels, 0))
+            signal = np.zeros((channels, 0), dtype=dtype)
         else:
-            signal = np.zeros((0,))
+            signal = np.zeros((0,), dtype=dtype)
         return signal, sampling_rate
     if offset is not None and offset != 0:
         offset = audmath.samples(offset, sampling_rate)
