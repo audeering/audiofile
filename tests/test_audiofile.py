@@ -1138,6 +1138,19 @@ def test_read_duration_and_offset(audio_file, offset, duration, expected):
     )
 
 
+@pytest.mark.parametrize("dtype", ["float32", "float64", "int16", "int32"])
+@pytest.mark.parametrize("channels, always_2d", [(1, False), (1, True), (2, False)])
+def test_read_empty_dtype(tmp_path, dtype, channels, always_2d):
+    path = str(tmp_path / "audio.wav")
+    af.write(path, np.zeros((channels, 8)), 8000)
+
+    signal, rate = af.read(path, duration=0, dtype=dtype, always_2d=always_2d)
+
+    assert signal.dtype == np.dtype(dtype)
+    assert signal.shape == ((channels, 0) if channels > 1 or always_2d else (0,))
+    assert rate == 8000
+
+
 def test_read_duration_and_offset_file_formats(tmpdir):
     # Prepare signals
     sampling_rate = 44100
